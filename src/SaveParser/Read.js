@@ -1218,6 +1218,14 @@ export default class SaveParser_Read
                     keyType     : currentProperty.typeNameNodes[0].name.replace('Property', ''),
                     valueType   : currentProperty.typeNameNodes[1].name.replace('Property', '')
                 };
+                if(currentProperty.value.keyType === 'Struct' && currentProperty.typeNameNodes[0].nodes && currentProperty.typeNameNodes[0].nodes[0])
+                {
+                    currentProperty.value.keyStructType = currentProperty.typeNameNodes[0].nodes[0].name;
+                }
+                if(currentProperty.value.valueType === 'Struct' && currentProperty.typeNameNodes[1].nodes && currentProperty.typeNameNodes[1].nodes[0])
+                {
+                    currentProperty.value.valueStructType = currentProperty.typeNameNodes[1].nodes[0].name;
+                }
             }
             /*
             let hasCustomData = 0; //this.readInt();
@@ -1832,6 +1840,15 @@ export default class SaveParser_Read
                             break;
 
                         case 'Struct':
+                            // Native structs such as FGuid are serialized as raw bytes,
+                            // not as a 'None'-terminated property list.
+                            if(currentProperty.value.keyStructType === 'Guid')
+                            {
+                                mapPropertyKey = this.readGUID();
+
+                                break;
+                            }
+
                             if(currentProperty.name === 'Destroyed_Foliage_Transform')
                             {
                                 if(this.header.saveVersion >= 41)
